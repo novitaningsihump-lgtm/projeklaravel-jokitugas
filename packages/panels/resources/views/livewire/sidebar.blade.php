@@ -4,6 +4,8 @@
         $isRtl = __('filament-panels::layout.direction') === 'rtl';
         $isSidebarCollapsibleOnDesktop = filament()->isSidebarCollapsibleOnDesktop();
         $isSidebarFullyCollapsibleOnDesktop = filament()->isSidebarFullyCollapsibleOnDesktop();
+        $hasNavigation = filament()->hasNavigation();
+        $hasTopbar = filament()->hasTopbar();
     @endphp
 
     {{-- format-ignore-start --}}
@@ -17,19 +19,69 @@
         x-bind:class="{ 'fi-sidebar-open': $store.sidebar.isOpen }"
         class="fi-sidebar fi-main-sidebar"
     >
+        {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_START) }}
+
         <div class="fi-sidebar-header-ctn">
             <header
                 class="fi-sidebar-header"
             >
+                @if (!$hasTopbar && $isSidebarCollapsibleOnDesktop)
+                    <x-filament::icon-button
+                        color="gray"
+                        :icon="$isRtl ? \Filament\Support\Icons\Heroicon::OutlinedChevronLeft : \Filament\Support\Icons\Heroicon::OutlinedChevronRight"
+                        {{-- @deprecated Use `PanelsIconAlias::SIDEBAR_EXPAND_BUTTON_RTL` instead of `PanelsIconAlias::SIDEBAR_EXPAND_BUTTON` for RTL. --}}
+                        :icon-alias="
+                            $isRtl
+                            ? [
+                                \Filament\View\PanelsIconAlias::SIDEBAR_EXPAND_BUTTON_RTL,
+                                \Filament\View\PanelsIconAlias::SIDEBAR_EXPAND_BUTTON,
+                            ]
+                            : \Filament\View\PanelsIconAlias::SIDEBAR_EXPAND_BUTTON
+                        "
+                        icon-size="lg"
+                        :label="__('filament-panels::layout.actions.sidebar.expand.label')"
+                        x-cloak
+                        x-data="{}"
+                        x-on:click="$store.sidebar.open()"
+                        x-show="! $store.sidebar.isOpen"
+                        class="fi-sidebar-open-collapse-sidebar-btn"
+                    />
+                @endif
+
+                @if (!$hasTopbar && ($isSidebarCollapsibleOnDesktop || $isSidebarFullyCollapsibleOnDesktop))
+                    <x-filament::icon-button
+                        color="gray"
+                        :icon="$isRtl ? \Filament\Support\Icons\Heroicon::OutlinedChevronRight : \Filament\Support\Icons\Heroicon::OutlinedChevronLeft"
+                        {{-- @deprecated Use `PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON_RTL` instead of `PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON` for RTL. --}}
+                        :icon-alias="
+                            $isRtl
+                            ? [
+                                \Filament\View\PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON_RTL,
+                                \Filament\View\PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON,
+                            ]
+                            : \Filament\View\PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON
+                        "
+                        icon-size="lg"
+                        :label="__('filament-panels::layout.actions.sidebar.collapse.label')"
+                        x-cloak
+                        x-data="{}"
+                        x-on:click="$store.sidebar.close()"
+                        x-show="$store.sidebar.isOpen"
+                        class="fi-sidebar-close-collapse-sidebar-btn"
+                    />
+                @endif
+
                 {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_LOGO_BEFORE) }}
 
-	            @if ($homeUrl = filament()->getHomeUrl())
-                    <a {{ \Filament\Support\generate_href_html($homeUrl) }}>
+                <div x-show="$store.sidebar.isOpen">
+                    @if ($homeUrl = filament()->getHomeUrl())
+                        <a {{ \Filament\Support\generate_href_html($homeUrl) }}>
+                            <x-filament-panels::logo />
+                        </a>
+                    @else
                         <x-filament-panels::logo />
-                    </a>
-                @else
-                    <x-filament-panels::logo />
-                @endif
+                    @endif
+                </div>
 
                 {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::SIDEBAR_LOGO_AFTER) }}
             </header>
@@ -43,6 +95,12 @@
                     class="fi-sidebar-nav-tenant-menu-ctn"
                 >
                     <x-filament-panels::tenant-menu />
+                </div>
+            @endif
+
+            @if (!$hasTopbar && filament()->isGlobalSearchEnabled())
+                <div x-show="$store.sidebar.isOpen">
+                    @livewire(Filament\Livewire\GlobalSearch::class)
                 </div>
             @endif
 
@@ -67,6 +125,61 @@
                     />
                 @endforeach
             </ul>
+
+            @if (filament()->auth()->check())
+                <div class="fi-sidebar-user-menu-ctn">
+                    @if (! $hasTopbar && filament()->hasDatabaseNotifications())
+                        @php
+                            $unreadNotificationsCount = auth()->user()?->unreadNotifications()->where('data->format', 'filament')->count() ?? 0;
+                        @endphp
+
+                        <div class="fi-sidebar-item">
+                            <button
+                                class="fi-sidebar-item-btn fi-sidebar-database-notifications-btn"
+                                x-on:click="$dispatch('open-database-notifications')"
+                            >
+                                <x-filament::icon
+                                    :icon="\Filament\Support\Icons\Heroicon::OutlinedBell"
+                                    class="fi-sidebar-item-icon"
+                                    :size="\Filament\Support\Enums\IconSize::Large"
+                                />
+
+                                <span
+                                    @if ($isSidebarCollapsibleOnDesktop)
+                                        x-show="$store.sidebar.isOpen"
+                                        x-transition:enter="fi-transition-enter"
+                                        x-transition:enter-start="fi-transition-enter-start"
+                                        x-transition:enter-end="fi-transition-enter-end"
+                                    @endif
+                                    class="fi-sidebar-item-label"
+                                >
+                                    {{ __('filament-panels::layout.actions.open_database_notifications.sidebar_label') }}
+                                </span>
+
+                                @if ($unreadNotificationsCount)
+                                    <span
+                                        @if ($isSidebarCollapsibleOnDesktop)
+                                            x-show="$store.sidebar.isOpen"
+                                            x-transition:enter="fi-transition-enter"
+                                            x-transition:enter-start="fi-transition-enter-start"
+                                            x-transition:enter-end="fi-transition-enter-end"
+                                        @endif
+                                        class="fi-sidebar-item-badge-ctn"
+                                    >
+                                        <x-filament::badge>
+                                            {{ $unreadNotificationsCount }}
+                                        </x-filament::badge>
+                                    </span>
+                                @endif
+                            </button>
+                        </div>
+                    @endif
+
+                    @if (! filament()->hasTopbar() && filament()->hasUserMenu())
+                        <x-filament-panels::user-menu location="sidebar" />
+                    @endif
+                </div>
+            @endif
 
             <script>
                 var collapsedGroups = JSON.parse(
