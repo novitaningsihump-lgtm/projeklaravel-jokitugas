@@ -82,6 +82,11 @@ class RichEditor extends Field implements Contracts\CanBeLengthConstrained
      */
     protected array | Closure | null $floatingToolbars = null;
 
+    /**
+     * @var array<mixed> | Closure | null
+     */
+    protected array | Closure | null $mentionItems = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -435,6 +440,24 @@ class RichEditor extends Field implements Contracts\CanBeLengthConstrained
         }
 
         return parent::isDehydrated();
+    }
+
+    /**
+     * @param  array<mixed> | Closure | null  $items
+     */
+    public function mentionItems(array | Closure | null $items): static
+    {
+        $this->mentionItems = $items;
+
+        return $this;
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    public function getMentionItems(): array
+    {
+        return $this->evaluate($this->mentionItems) ?? [];
     }
 
     /**
