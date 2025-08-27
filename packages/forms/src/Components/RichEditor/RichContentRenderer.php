@@ -84,6 +84,11 @@ class RichContentRenderer implements Htmlable
     protected array $cachedMergeTagValues = [];
 
     /**
+     * @var array<Closure>
+     */
+    protected array $nodeProcessors = [];
+
+    /**
      * @param  string | array<string, mixed> | null  $content
      */
     public function __construct(string | array | null $content = null)
@@ -236,6 +241,24 @@ class RichContentRenderer implements Htmlable
         });
     }
 
+    public function processNodesUsing(Closure $callback): static
+    {
+        $this->nodeProcessors[] = $callback;
+
+        return $this;
+    }
+
+    protected function processNodes(Editor $editor): void
+    {
+        if (empty($this->nodeProcessors)) {
+            return;
+        }
+
+        foreach ($this->nodeProcessors as $processor) {
+            $editor->descendants($processor);
+        }
+    }
+
     /**
      * @return array<RichContentPlugin>
      */
@@ -341,6 +364,7 @@ class RichContentRenderer implements Htmlable
         $this->processCustomBlocks($editor);
         $this->processFileAttachments($editor);
         $this->processMergeTags($editor);
+        $this->processNodes($editor);
 
         return $editor->getHTML();
     }
