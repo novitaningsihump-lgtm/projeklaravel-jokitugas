@@ -62,6 +62,7 @@ export default Node.create({
 
     addStorage() {
         return {
+            mergeTags: [],
             suggestions: [],
             getSuggestionFromChar: () => null,
         }
@@ -71,17 +72,25 @@ export default Node.create({
         return {
             HTMLAttributes: {},
             renderText({ node }) {
-                return `{{ ${node.attrs.label ?? node.attrs.id} }}`
+                const mergeTag = this.mergeTags.find(
+                    (tag) => tag.id === node.attrs.id,
+                )
+
+                return `{{ ${mergeTag.label}}`
             },
             deleteTriggerWithBackspace: false,
             renderHTML({ options, node }) {
+                const mergeTag = this.mergeTags.find(
+                    (tag) => tag.id === node.attrs.id,
+                )
+
                 return [
                     'span',
                     mergeAttributes(
                         this.HTMLAttributes,
                         options.HTMLAttributes,
                     ),
-                    `${node.attrs.label ?? node.attrs.id}`,
+                    `${mergeTag.label}`,
                 ]
             },
             suggestions: [],

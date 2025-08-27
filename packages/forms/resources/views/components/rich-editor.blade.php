@@ -173,15 +173,16 @@
                                     <button
                                         draggable="true"
                                         type="button"
-                                        x-on:click="insertMergeTag(@js($tag))"
-                                        x-on:dragstart="$event.dataTransfer.setData('mergeTag', @js($tag))"
+                                        x-on:click="insertMergeTag(@js($tag['id']))"
+                                        x-on:dragstart="$event.dataTransfer.setData('mergeTag', @js($tag['id']))"
                                         class="fi-fo-rich-editor-merge-tag-btn"
                                     >
                                         <span
                                             data-type="mergeTag"
-                                            data-id="{{ $tag }}"
+                                            data-id="{{ $tag['id'] }}"
+                                            data-label="{{ $tag['label'] }}"
                                         >
-                                            {{ $tag }}
+                                            {{ $tag['label'] }}
                                         </span>
                                     </button>
                                 @endforeach
