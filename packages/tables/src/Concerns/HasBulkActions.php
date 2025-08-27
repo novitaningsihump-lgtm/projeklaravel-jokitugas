@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
+use Throwable;
 
 trait HasBulkActions
 {
@@ -28,12 +29,17 @@ trait HasBulkActions
 
     public bool $isTrackingDeselectedTableRecords = false;
 
+    /**
+     * @var EloquentCollection<array-key, Model> | Collection<array-key, Model> | LazyCollection<array-key, Model>
+     */
     protected EloquentCollection | Collection | LazyCollection $cachedSelectedTableRecords;
 
     /**
-     * @deprecated Use the `callMountedAction()` method instead.
-     *
      * @param  array<string, mixed>  $arguments
+     *
+     * @throws Throwable
+     *
+     * @deprecated Use the `callMountedAction()` method instead.
      */
     public function callMountedTableBulkAction(array $arguments = []): mixed
     {
@@ -91,6 +97,8 @@ trait HasBulkActions
 
     /**
      * @return array<string>
+     *
+     * @throws Exception
      */
     public function getAllSelectableTableRecordKeys(): array
     {
@@ -120,6 +128,7 @@ trait HasBulkActions
                     return $carry;
                 }
 
+                /** @phpstan-ignore instanceof.alwaysTrue (depending on usage, $record is always a model) */
                 $carry[] = ($record instanceof Model) ? ((string) $record->getKey()) : $key;
 
                 return $carry;
@@ -130,6 +139,8 @@ trait HasBulkActions
 
     /**
      * @return array<string>
+     *
+     * @throws Exception
      */
     public function getGroupedSelectableTableRecordKeys(string $group): array
     {
@@ -175,7 +186,7 @@ trait HasBulkActions
     public function getAllSelectableTableRecordsCount(): int
     {
         if ($this->getTable()->checksIfRecordIsSelectable()) {
-            /** @var Collection $records */
+            /** @var Collection<array-key, Model> $records */
             $records = $this->getTable()->selectsCurrentPageOnly() ?
                 $this->getTableRecords() :
                 $this->getFilteredTableQuery()->get();
@@ -196,6 +207,11 @@ trait HasBulkActions
         return $this->getFilteredTableQuery()?->count() ?? $this->cachedTableRecords->count();
     }
 
+    /**
+     * @return EloquentCollection<array-key, Model>|Collection<array-key, Model>|LazyCollection<array-key, Model>
+     *
+     * @throws Exception
+     */
     public function getSelectedTableRecords(bool $shouldFetchSelectedRecords = true, ?int $chunkSize = null): EloquentCollection | Collection | LazyCollection
     {
         if (isset($this->cachedSelectedTableRecords)) {

@@ -7,6 +7,9 @@ use Illuminate\Support\Collection;
 
 class GlobalSearchResults
 {
+    /**
+     * @var Collection<string, array<GlobalSearchResult> | Arrayable<array-key, GlobalSearchResult>>
+     */
     protected Collection $categories;
 
     final public function __construct()
@@ -20,7 +23,7 @@ class GlobalSearchResults
     }
 
     /**
-     * @param  array<GlobalSearchResult> | Arrayable  $results
+     * @param  array<GlobalSearchResult> | Arrayable<array-key, GlobalSearchResult>  $results
      */
     public function category(string $name, array | Arrayable $results = []): static
     {
@@ -29,6 +32,9 @@ class GlobalSearchResults
         return $this;
     }
 
+    /**
+     * @return Collection<string, array<GlobalSearchResult> | Arrayable<array-key, GlobalSearchResult>>
+     */
     public function getCategories(): Collection
     {
         return $this->categories;
