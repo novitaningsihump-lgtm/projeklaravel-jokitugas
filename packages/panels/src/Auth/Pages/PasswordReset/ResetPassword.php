@@ -148,6 +148,7 @@ class ResetPassword extends SimplePage
         return TextInput::make('email')
             ->label(__('filament-panels::auth/pages/password-reset/reset-password.form.email.label'))
             ->disabled()
+            ->autocomplete('username')
             ->autofocus();
     }
 
@@ -156,6 +157,7 @@ class ResetPassword extends SimplePage
         return TextInput::make('password')
             ->label(__('filament-panels::auth/pages/password-reset/reset-password.form.password.label'))
             ->password()
+            ->autocomplete('new-password')
             ->revealable(filament()->arePasswordsRevealable())
             ->required()
             ->rule(PasswordRule::default())
@@ -168,6 +170,7 @@ class ResetPassword extends SimplePage
         return TextInput::make('passwordConfirmation')
             ->label(__('filament-panels::auth/pages/password-reset/reset-password.form.password_confirmation.label'))
             ->password()
+            ->autocomplete('new-password')
             ->revealable(filament()->arePasswordsRevealable())
             ->required()
             ->dehydrated(false);
