@@ -33,6 +33,7 @@ trait InteractsWithTable
     use HasRecords;
     use WithPagination {
         WithPagination::resetPage as resetLivewirePage;
+        WithPagination::setPage as setLivewirePage;
     }
 
     protected Table $table;
@@ -242,6 +243,15 @@ trait InteractsWithTable
     public function resetPage($pageName = null): void
     {
         $this->resetLivewirePage($pageName ?? $this->getTablePaginationPageName());
+    }
+
+    public function setPage(int|string $page, ?string $pageName = 'page'): void
+    {
+        $this->setLivewirePage($page, $pageName);
+
+        if ($pageName === $this->getTablePaginationPageName() && $this->getTable()->shouldScrollToTopOnPageChange()) {
+            $this->dispatch('filament-tables-scroll-to-top', id: $this->getId(), pageName: $this->getTablePaginationPageName());
+        }
     }
 
     /**
